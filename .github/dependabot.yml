@@ -1,23 +1,30 @@
 version: 2
 updates:
+  # One weekly pull request for minor and patch updates. Major versions get
+  # their own, since they can need code changes.
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Australia/Adelaide
     groups:
-      astro:
-        patterns:
-          - astro
-          - "@astrojs/*"
-      dev-dependencies:
-        dependency-type: development
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
     ignore:
       # @astrojs/check does not support TypeScript 7 yet
       - dependency-name: typescript
         versions: [">=7"]
-    open-pull-requests-limit: 10
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Australia/Adelaide
+    groups:
+      actions:
+        patterns: ["*"]

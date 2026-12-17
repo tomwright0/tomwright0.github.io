@@ -1,0 +1,22 @@
+name: Security audit
+
+# Dependabot can't open security fixes for Bun projects, so check the lockfile
+# weekly. GitHub emails about failed runs.
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun audit --audit-level=high
