@@ -33,3 +33,5 @@ Drafts and posts dated in the future show in `bun run dev` but not in a build. A
 ## Deploying
 
 Cloudflare Pages builds with `bun run build` and serves `dist/`. The contact form is a Pages Function (`functions/api/contact.ts`) and needs `DISCORD_WEBHOOK_URL` set in the Pages project. It doesn't run under `bun run dev`.
+
+Pages settings: build command `bun install && bun run build`, output directory `dist`. Keep the `BUN_VERSION` and `NODE_VERSION` variables there in step with `.bun-version` and `.node-version`, which CI uses.
