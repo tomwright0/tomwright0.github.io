@@ -1,0 +1,23 @@
+---
+import { formatDate, type Post, readingTime } from "@/lib/posts";
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { pubDatetime, modDatetime } = post.data;
+---
+
+<p class="muted text-sm">
+  <time datetime={pubDatetime.toISOString()}>{formatDate(pubDatetime)}</time>
+  {modDatetime && (
+    <>
+      {" · Updated "}
+      <time datetime={modDatetime.toISOString()}>
+        {formatDate(modDatetime)}
+      </time>
+    </>
+  )}
+  {` · ${readingTime(post.body)}`}
+</p>

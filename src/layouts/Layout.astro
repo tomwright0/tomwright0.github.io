@@ -1,138 +1,96 @@
 ---
-import { LOCALE, SITE } from "@config";
-import "@styles/base.css";
-import { ClientRouter } from "astro:transitions";
+import "@/styles/global.css";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import type { Post } from "@/lib/posts";
+import { SITE } from "@/site";
 
-const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
-
-export interface Props {
+interface Props {
   title?: string;
-  author?: string;
-  profile?: string;
   description?: string;
-  ogImage?: string;
-  canonicalURL?: string;
-  pubDatetime?: Date;
-  modDatetime?: Date | null;
-  scrollSmooth?: boolean;
+  /** Set on post pages to add article metadata. */
+  post?: Post;
 }
 
-const {
-  title = SITE.title,
-  author = SITE.author,
-  profile = SITE.profile,
-  description = SITE.desc,
-  ogImage = SITE.ogImage,
-  canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
-  pubDatetime,
-  modDatetime,
-  scrollSmooth = false,
-} = Astro.props;
+const { title, description = SITE.description, post } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
-const socialImageURL = ogImage
-  ? new URL(ogImage, Astro.url.origin).href
-  : undefined;
-
-const structuredData = {
+const jsonLd = post && {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  headline: `${title}`,
-  ...(socialImageURL && { image: socialImageURL }),
-  datePublished: `${pubDatetime?.toISOString()}`,
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-  author: [
-    {
-      "@type": "Person",
-      name: `${author}`,
-      url: `${profile}`,
-    },
-  ],
+  headline: post.data.title,
+  description,
+  url: canonical,
+  datePublished: post.data.pubDatetime.toISOString(),
+  dateModified: post.data.modDatetime?.toISOString(),
+  author: { "@type": "Person", name: post.data.author },
 };
 ---
 
 <!doctype html>
-<html
-  lang=`${LOCALE.lang ?? "en"}`
-  class={`${scrollSmooth && "scroll-smooth"}`}
->
+<html lang={SITE.lang}>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalURL} />
-    <meta name="generator" content={Astro.generator} />
-
-    <!-- General Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/rss.xml"
+    />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:type" content={post ? "article" : "website"} />
+    <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    {socialImageURL && <meta property="og:image" content={socialImageURL} />}
-
-    <!-- Article Published/Modified time -->
-    {pubDatetime && (
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {post && (
       <meta
         property="article:published_time"
-        content={pubDatetime.toISOString()}
+        content={post.data.pubDatetime.toISOString()}
       />
     )}
-    {modDatetime && (
-      <meta
-        property="article:modified_time"
-        content={modDatetime.toISOString()}
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}
       />
     )}
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    {socialImageURL && (
-      <meta property="twitter:image" content={socialImageURL} />
-    )}
-
-    <!-- Google JSON-LD Structured data -->
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    />
-    <!-- Google Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-      rel="preload"
-      as="style"
-      onload="this.onload=null; this.rel='stylesheet';"
-      crossorigin
-    />
-
-    <meta name="theme-color" content="" />
-
-    {
-      // If PUBLIC_GOOGLE_SITE_VERIFICATION is set in the environment variable,
-      // include google-site-verification tag in the heading
-      // Learn more: https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag
-      googleSiteVerification && (
-        <meta
-          name="google-site-verification"
-          content={googleSiteVerification}
-        />
-      )
-    }
-
-    <ClientRouter />
-
-    <script is:inline src="/toggle-theme.js" async></script>
+    {/* Runs before first paint so the page never flashes the wrong theme. */}
+    <script is:inline>
+      (() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          document.documentElement.dataset.theme =
+            localStorage.getItem("theme") ??
+            (system.matches ? "dark" : "light");
+        };
+        apply();
+        system.addEventListener("change", apply);
+      })();
+    </script>
   </head>
-  <body>
-    <slot />
+  <body class="mx-auto flex min-h-svh max-w-3xl flex-col bg-white px-4 text-neutral-800 antialiased dark:bg-neutral-900 dark:text-neutral-200">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="grow py-8">
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>

@@ -1,0 +1,13 @@
+---
+import PageTitle from "@/components/PageTitle.astro";
+import PostList from "@/components/PostList.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getPosts } from "@/lib/posts";
+
+const posts = await getPosts();
+---
+
+<Layout title="Posts">
+  <PageTitle title="Posts" description="All the articles I've posted." />
+  <PostList posts={posts} />
+</Layout>

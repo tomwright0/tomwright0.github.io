@@ -3,7 +3,6 @@ author: Tom
 pubDatetime: 2026-05-14T01:00:00Z
 title: Recovering a Forgotten HPE Power Protector Password
 slug: recovering-hpe-power-protector-password
-featured: false
 draft: false
 tags:
   - reverse-engineering

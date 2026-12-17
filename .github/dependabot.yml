@@ -12,7 +12,7 @@ updates:
       dev-dependencies:
         dependency-type: development
     ignore:
-      # Stay on TS 6 (matches upstream astro-paper; typescript-eslint lacks TS 7 support)
+      # @astrojs/check does not support TypeScript 7 yet
       - dependency-name: typescript
         versions: [">=7"]
     open-pull-requests-limit: 10

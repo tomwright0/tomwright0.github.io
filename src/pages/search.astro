@@ -1,30 +1,93 @@
 ---
-import { getCollection } from "astro:content";
-import { SITE } from "@config";
-import Layout from "@layouts/Layout.astro";
-import Main from "@layouts/Main.astro";
-import Header from "@components/Header.astro";
-import Footer from "@components/Footer.astro";
-import Search from "@components/Search.astro";
-import getSortedPosts from "@utils/getSortedPosts";
-
-// Retrieve all published articles
-const posts = await getCollection("blog", ({ data }) => !data.draft);
-const sortedPosts = getSortedPosts(posts);
-
-// List of items to search in
-const searchList = sortedPosts.map(({ data, id }) => ({
-  title: data.title,
-  description: data.description,
-  data,
-  slug: id,
-}));
+import PageTitle from "@/components/PageTitle.astro";
+import Layout from "@/layouts/Layout.astro";
 ---
 
-<Layout title={`Search | ${SITE.title}`}>
-  <Header activeNav="search" />
-  <Main pageTitle="Search" pageDesc="Search any article ...">
-    <Search searchList={searchList} />
-  </Main>
-  <Footer />
+<Layout title="Search">
+  <PageTitle title="Search" />
+  <label for="search" class="sr-only">
+    Search posts
+  </label>
+  <input
+    id="search"
+    type="search"
+    class="field"
+    placeholder="Search posts..."
+    autocomplete="off"
+  />
+  <p id="status" class="muted my-6" aria-live="polite"></p>
+  <ul id="results" class="space-y-6"></ul>
+  <template id="result">
+    <li>
+      <a class="link text-lg font-medium"></a>
+      <p></p>
+    </li>
+  </template>
 </Layout>
+
+<script>
+  interface Entry {
+    url: string;
+    title: string;
+    description: string;
+    text: string;
+  }
+
+  const input = document.querySelector<HTMLInputElement>("#search")!;
+  const status = document.querySelector("#status")!;
+  const results = document.querySelector("#results")!;
+  const template = document.querySelector<HTMLTemplateElement>("#result")!;
+
+  let index: Promise<Entry[]> | undefined;
+  const loadIndex = () =>
+    (index ??= fetch("/search.json").then(res => {
+      if (!res.ok) throw new Error(`Search index returned ${res.status}`);
+      return res.json();
+    }));
+
+  async function search() {
+    const query = input.value.trim();
+    const url = new URL(location.href);
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+
+    if (query.length < 2) {
+      results.replaceChildren();
+      status.textContent = "";
+      return;
+    }
+
+    let entries: Entry[];
+    try {
+      entries = await loadIndex();
+    } catch {
+      index = undefined;
+      status.textContent = "Search could not be loaded. Please try again.";
+      return;
+    }
+    // Ignore this run if the query changed while the index was loading
+    if (query !== input.value.trim()) return;
+
+    const words = query.toLowerCase().split(/\s+/);
+    const matches = entries.filter(({ text }) =>
+      words.every(word => text.includes(word)),
+    );
+    results.replaceChildren(
+      ...matches.map(({ url, title, description }) => {
+        const item = template.content.cloneNode(true) as DocumentFragment;
+        const link = item.querySelector("a")!;
+        link.href = url;
+        link.textContent = title;
+        item.querySelector("p")!.textContent = description;
+        return item;
+      }),
+    );
+    status.textContent = `${matches.length} ${matches.length === 1 ? "result" : "results"} for "${query}"`;
+  }
+
+  input.value = new URLSearchParams(location.search).get("q") ?? "";
+  input.addEventListener("input", search);
+  input.focus();
+  if (input.value) search();
+</script>

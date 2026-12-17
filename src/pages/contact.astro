@@ -1,155 +1,93 @@
 ---
-import { SITE } from "@config";
-import Layout from "@layouts/Layout.astro";
-import Main from "@layouts/Main.astro";
-import Header from "@components/Header.astro";
-import Footer from "@components/Footer.astro";
+import PageTitle from "@/components/PageTitle.astro";
+import Layout from "@/layouts/Layout.astro";
 ---
 
-<Layout title={`Contact | ${SITE.title}`}>
-  <Header activeNav="contact" />
-  <Main pageTitle="Contact" pageDesc="Send me a message.">
-    <form id="contact-form" class="flex flex-col gap-4">
-      <div style="display:none" aria-hidden="true">
-        <label for="website">Website</label>
-        <input
-          type="text"
-          id="website"
-          name="website"
-          tabindex="-1"
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="flex flex-col gap-1">
-        <label for="name" class="text-skin-base font-medium">
-          Name
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          class="rounded border border-skin-line bg-skin-fill px-3 py-2 text-skin-base outline-none focus:border-skin-accent"
-        />
-      </div>
-
-      <div class="flex flex-col gap-1">
-        <label for="message" class="text-skin-base font-medium">
-          Message
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          rows="6"
-          class="rounded border border-skin-line bg-skin-fill px-3 py-2 text-skin-base outline-none focus:border-skin-accent"
-        ></textarea>
-        <span id="char-count" class="text-sm text-skin-base opacity-70">
-          0 / 260
-        </span>
-      </div>
-
-      <button
-        type="submit"
-        class="rounded bg-skin-accent px-4 py-2 font-medium text-skin-inverted transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        Send Message
-      </button>
-
-      <p id="form-status" class="text-sm" aria-live="polite"></p>
-    </form>
-  </Main>
-  <Footer />
+<Layout title="Contact">
+  <PageTitle title="Contact" description="Send me a message." />
+  <form id="contact-form" class="space-y-5">
+    {/* Honeypot: hidden from people, filled in by bots */}
+    <div hidden>
+      <label for="website">Website</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div>
+      <label for="name" class="mb-1 block font-medium">
+        Name
+      </label>
+      <input
+        id="name"
+        name="name"
+        required
+        maxlength="100"
+        autocomplete="name"
+        class="field"
+      />
+    </div>
+    <div>
+      <label for="message" class="mb-1 block font-medium">
+        Message
+      </label>
+      <textarea
+        id="message"
+        name="message"
+        required
+        maxlength="260"
+        rows="6"
+        class="field"
+      ></textarea>
+      <p id="char-count" class="muted text-sm">
+        0 / 260
+      </p>
+    </div>
+    <button class="cursor-pointer rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
+      Send message
+    </button>
+    <p id="form-status" aria-live="polite"></p>
+  </form>
 </Layout>
 
 <script>
-  function setupContactForm() {
-    const form = document.getElementById(
-      "contact-form"
-    ) as HTMLFormElement | null;
-    const messageInput = document.getElementById(
-      "message"
-    ) as HTMLTextAreaElement | null;
-    const charCountEl = document.getElementById("char-count");
-    const statusEl = document.getElementById("form-status");
-    const submitBtn = form?.querySelector(
-      "button[type='submit']"
-    ) as HTMLButtonElement | null;
+  const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+  const message = form.querySelector("textarea")!;
+  const button = form.querySelector("button")!;
+  const count = document.querySelector("#char-count")!;
+  const status = document.querySelector("#form-status")!;
 
-    if (!form || !messageInput || !charCountEl || !statusEl || !submitBtn)
-      return;
+  const updateCount = () => {
+    count.textContent = `${message.value.length} / ${message.maxLength}`;
+  };
+  message.addEventListener("input", updateCount);
+  updateCount();
 
-    const MAX_CHARS = 260;
-
-    messageInput.addEventListener("input", () => {
-      const count = messageInput.value.length;
-      charCountEl.textContent = `${count} / ${MAX_CHARS}`;
-      if (count > MAX_CHARS) {
-        charCountEl.classList.add("text-red-500");
-        charCountEl.classList.remove("opacity-70");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    button.disabled = true;
+    status.textContent = "Sending...";
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          message: data.get("message"),
+          honeypot: data.get("website"),
+        }),
+      });
+      if (res.ok) {
+        form.reset();
+        updateCount();
+        status.textContent = "Message sent! Thanks for reaching out.";
       } else {
-        charCountEl.classList.remove("text-red-500");
-        charCountEl.classList.add("opacity-70");
+        const body = await res.json().catch(() => null);
+        status.textContent =
+          body?.error ?? "Something went wrong. Please try again.";
       }
-    });
-
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-
-      const name = (
-        form.elements.namedItem("name") as HTMLInputElement
-      ).value.trim();
-      const message = messageInput.value.trim();
-      const honeypot = (form.elements.namedItem("website") as HTMLInputElement)
-        .value;
-
-      if (!name || !message) {
-        statusEl.textContent = "Please fill in all fields.";
-        statusEl.className = "text-sm text-red-500";
-        return;
-      }
-
-      if (message.length > MAX_CHARS) {
-        statusEl.textContent = "Message exceeds 260 character limit.";
-        statusEl.className = "text-sm text-red-500";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      statusEl.textContent = "Sending...";
-      statusEl.className = "text-sm text-skin-base opacity-70";
-
-      try {
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, message, honeypot }),
-        });
-
-        const data = await res.json();
-
-        if (res.ok) {
-          statusEl.textContent = "Message sent! Thanks for reaching out.";
-          statusEl.className = "text-sm text-green-600";
-          form.reset();
-          charCountEl.textContent = `0 / ${MAX_CHARS}`;
-          charCountEl.classList.remove("text-red-500");
-          charCountEl.classList.add("opacity-70");
-        } else {
-          statusEl.textContent =
-            data.error || "Something went wrong. Please try again.";
-          statusEl.className = "text-sm text-red-500";
-        }
-      } catch {
-        statusEl.textContent = "Network error. Please try again.";
-        statusEl.className = "text-sm text-red-500";
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-  }
-
-  setupContactForm();
-  document.addEventListener("astro:after-swap", setupContactForm);
+    } catch {
+      status.textContent = "Network error. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 </script>

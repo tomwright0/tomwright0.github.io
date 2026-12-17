@@ -3,7 +3,6 @@ author: Tom
 pubDatetime: 2026-02-11T08:45:00Z
 title: Upgrading a Year-Old Astro Blog in Under an Hour with Codex
 slug: upgrading-a-year-old-astro-blog-with-codex
-featured: false
 draft: false
 tags:
   - astro

@@ -1,0 +1,22 @@
+---
+import type { Post } from "@/lib/posts";
+import PostMeta from "./PostMeta.astro";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="space-y-8">
+  {posts.map(post => (
+    <li>
+      <a href={`/posts/${post.id}/`} class="link text-lg font-medium">
+        {post.data.title}
+      </a>
+      <PostMeta post={post} />
+      <p class="mt-1">{post.data.description}</p>
+    </li>
+  ))}
+</ul>

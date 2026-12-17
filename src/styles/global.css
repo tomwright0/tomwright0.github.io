@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Native cross-page fade; browsers without support just navigate normally. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+  }
+}
+
+@layer components {
+  .link {
+    @apply text-blue-700 underline-offset-4 hover:underline dark:text-blue-400;
+  }
+  .muted {
+    @apply text-neutral-600 dark:text-neutral-400;
+  }
+  .field {
+    @apply w-full rounded-md border border-neutral-400 bg-transparent px-3 py-2 dark:border-neutral-600;
+  }
+}
+
+/* Rendered Markdown */
+@utility article {
+  @apply prose max-w-none prose-neutral dark:prose-invert prose-a:text-blue-700 prose-a:underline-offset-4 dark:prose-a:text-blue-400;
+
+  & :not(pre) > code {
+    @apply rounded bg-neutral-100 px-1 py-0.5 font-normal break-words before:content-none after:content-none dark:bg-neutral-800;
+  }
+  & pre {
+    @apply border border-neutral-200 dark:border-neutral-800;
+  }
+  /* Image captions: ![alt](image.png)_caption_ */
+  & img {
+    @apply mx-auto mb-2 rounded-md;
+  }
+  & img + em {
+    @apply block text-center text-sm;
+  }
+  & li svg {
+    @apply ml-1 inline size-5 align-text-bottom;
+  }
+}
+
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

@@ -1,0 +1,26 @@
+---
+import PageTitle from "@/components/PageTitle.astro";
+import PostList from "@/components/PostList.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getPosts, groupByTag, type Post } from "@/lib/posts";
+
+export async function getStaticPaths() {
+  return groupByTag(await getPosts()).map(({ slug, name, posts }) => ({
+    params: { tag: slug },
+    props: { name, posts },
+  }));
+}
+
+interface Props {
+  name: string;
+  posts: Post[];
+}
+
+const { name, posts } = Astro.props;
+const description = `All the articles with the tag "${name}".`;
+---
+
+<Layout title={`Tag: ${name}`} description={description}>
+  <PageTitle title={`#${name}`} description={description} />
+  <PostList posts={posts} />
+</Layout>

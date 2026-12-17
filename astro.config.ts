@@ -1,36 +1,15 @@
-import { defineConfig } from "astro/config";
-import tailwindcss from "@tailwindcss/vite";
-import remarkToc from "remark-toc";
-import remarkCollapse from "remark-collapse";
 import sitemap from "@astrojs/sitemap";
-import { SITE } from "./src/config";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
+import { SITE } from "./src/site";
 
-// https://astro.build/config
 export default defineConfig({
-  site: SITE.website,
-  vite: {
-    plugins: [tailwindcss()],
-  },
-  integrations: [
-    sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
-    }),
-  ],
+  site: SITE.url,
+  integrations: [sitemap()],
+  vite: { plugins: [tailwindcss()] },
   markdown: {
-    remarkPlugins: [
-      remarkToc,
-      [
-        remarkCollapse,
-        {
-          test: "Table of contents",
-        },
-      ],
-    ],
     shikiConfig: {
-      // For more themes, visit https://shiki.style/themes
-      themes: { light: "min-light", dark: "night-owl" },
-      wrap: true,
+      themes: { light: "github-light", dark: "github-dark" },
     },
   },
-  scopedStyleStrategy: "where",
 });

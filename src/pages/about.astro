@@ -1,0 +1,12 @@
+---
+import PageTitle from "@/components/PageTitle.astro";
+import { Content, frontmatter } from "@/content/about.md";
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout title="About">
+  <PageTitle title={frontmatter.title} />
+  <div class="article">
+    <Content />
+  </div>
+</Layout>
