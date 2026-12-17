@@ -1,12 +1,118 @@
 ---
+import DatabaseBackup from "@lucide/astro/icons/database-backup";
+import HardDrive from "@lucide/astro/icons/hard-drive";
+import Laptop from "@lucide/astro/icons/laptop";
+import Network from "@lucide/astro/icons/network";
+import Server from "@lucide/astro/icons/server";
+import Terminal from "@lucide/astro/icons/terminal";
 import PageTitle from "@/components/PageTitle.astro";
-import { Content, frontmatter } from "@/content/about.md";
 import Layout from "@/layouts/Layout.astro";
+
+const skills = [
+  {
+    name: "Platforms and systems",
+    icon: Server,
+    items: [
+      "Active Directory",
+      "Windows Server",
+      "Microsoft 365",
+      "ServiceNow",
+      "macOS",
+      "Linux",
+    ],
+  },
+  {
+    name: "Endpoint and device management",
+    icon: Laptop,
+    items: [
+      "SCCM/ConfigMgr",
+      "Group Policy",
+      "Windows Update for Business",
+      "Jamf MDM",
+    ],
+  },
+  {
+    name: "Networking",
+    icon: Network,
+    items: [
+      "Cisco Meraki",
+      "Palo Alto",
+      "NPS/RADIUS and 802.1X",
+      "DHCP and DNS",
+      "VLANs",
+      "OSI and TCP/IP",
+    ],
+  },
+  {
+    name: "Virtualisation and backup",
+    icon: DatabaseBackup,
+    items: ["Hyper-V", "Veeam B&R", "Proxmox VE", "Docker", "VMware"],
+  },
+  {
+    name: "Hardware",
+    icon: HardDrive,
+    items: [
+      "HP and Microsoft Surface fleets",
+      "Dell PowerEdge servers",
+      "Synology NAS",
+      "AV and interactive displays",
+    ],
+  },
+  {
+    name: "Programming and automation",
+    icon: Terminal,
+    items: ["Python", "PowerShell", "Bash", "Java"],
+  },
+];
 ---
 
-<Layout title="About">
-  <PageTitle title={frontmatter.title} />
-  <div class="article">
-    <Content />
+<Layout
+  title="About"
+  description="Tom Wright, ICT support officer: background and technical skills."
+>
+  <PageTitle title="Tom Wright" description="ICT Support Officer" />
+
+  <div class="space-y-4">
+    <p>
+      I provide on-site support and technical leadership across multiple remote
+      sites, covering everything from day-to-day helpdesk work to network
+      infrastructure, device deployment and vendor escalations.
+    </p>
+    <p>
+      I'm experienced in Active Directory and Group Policy, SCCM imaging and
+      application packaging, Cisco Meraki, NPS/RADIUS and mobile device
+      management, with a strong focus on clear communication and keeping
+      disruption to a minimum.
+    </p>
   </div>
+
+  <h2 class="mt-12 mb-6 text-2xl font-semibold">Skills</h2>
+  <div class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+    {skills.map(({ name, icon: Icon, items }) => (
+      <section>
+        <h3 class="mb-3 flex items-center gap-2.5 font-semibold">
+          <Icon
+            class="size-5 shrink-0 text-blue-700 dark:text-blue-400"
+            aria-hidden="true"
+          />
+          {name}
+        </h3>
+        <ul class="flex flex-wrap gap-2 text-sm">
+          {items.map(item => (
+            <li class="rounded-md bg-neutral-100 px-2.5 py-1 dark:bg-neutral-800">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <p class="mt-12">
+    Want to get in touch? Use the{" "}
+    <a href="/contact/" class="link">
+      contact page
+    </a>
+    .
+  </p>
 </Layout>

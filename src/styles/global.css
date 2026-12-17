@@ -55,9 +55,6 @@
   & img + em {
     @apply block text-center text-sm;
   }
-  & li svg {
-    @apply ml-1 inline size-5 align-text-bottom;
-  }
 }
 
 [data-theme="dark"] .astro-code,
